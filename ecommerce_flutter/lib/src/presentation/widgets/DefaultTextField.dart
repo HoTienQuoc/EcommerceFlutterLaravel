@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 
-class Defaulttextfield extends StatelessWidget {
+class DefaultTextField extends StatelessWidget {
   String label;
+  String? errorText;
   IconData icon;
   Function(String text) onChanged;
+  bool obsecureText;
 
-  Defaulttextfield({
+  DefaultTextField({
+    super.key,
     required this.label,
     required this.icon,
     required this.onChanged,
+    this.errorText,
+    this.obsecureText = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextField(
+      obscureText: obsecureText,
       onChanged: (text) {
         onChanged(text);
       },
@@ -23,10 +29,12 @@ class Defaulttextfield extends StatelessWidget {
         enabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: Colors.white),
         ),
+        errorText: errorText,
         focusedBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: Colors.white),
         ),
       ),
+      style: TextStyle(color: Colors.white),
     );
   }
 }

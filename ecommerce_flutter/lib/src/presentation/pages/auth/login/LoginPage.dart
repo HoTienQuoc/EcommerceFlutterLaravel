@@ -1,12 +1,35 @@
+import 'package:ecommerce_flutter/src/presentation/pages/auth/login/cubit/login_cubit.dart';
+import 'package:ecommerce_flutter/src/presentation/widgets/DefaultTextField.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  LoginCubit? _loginCubit;
+
+  @override
+  void initState() {
+    // Runs only once when the screen loads
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      _loginCubit?.dispose();
+    });
+    _loginCubit?.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    _loginCubit = BlocProvider.of<LoginCubit>(context, listen: false);
     return Scaffold(
-      body: Container(
+      body: SizedBox(
         width: double.infinity,
         child: Stack(
           alignment: Alignment.center,
@@ -20,7 +43,6 @@ class LoginPage extends StatelessWidget {
               colorBlendMode: BlendMode.darken,
             ),
             Container(
-              color: Colors.white,
               width: MediaQuery.of(context).size.width * 0.85,
               height: MediaQuery.of(context).size.height * 0.75,
               decoration: BoxDecoration(
@@ -42,38 +64,35 @@ class LoginPage extends StatelessWidget {
                   ),
                   Container(
                     margin: EdgeInsets.only(left: 25, right: 25),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        label: Text(
-                          "Enter your email",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        prefixIcon: Icon(Icons.email, color: Colors.white),
-                        enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                      ),
+                    child: StreamBuilder(
+                      stream: _loginCubit?.emailStream,
+                      builder: (context, snapShot) {
+                        return DefaultTextField(
+                          label: "Enter your email",
+                          icon: Icons.email,
+                          errorText: snapShot.error?.toString(),
+                          onChanged: (text) {
+                            _loginCubit?.changeEmail(text);
+                          },
+                        );
+                      },
                     ),
                   ),
                   Container(
                     margin: EdgeInsets.only(left: 25, right: 25),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        label: Text(
-                          "Enter your password",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        prefixIcon: Icon(Icons.lock, color: Colors.white),
-                        enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                      ),
+                    child: StreamBuilder(
+                      stream: _loginCubit?.passwordStream,
+                      builder: (context, snapShot) {
+                        return DefaultTextField(
+                          label: "Enter your password",
+                          icon: Icons.lock,
+                          errorText: snapShot.error?.toString(),
+                          onChanged: (text) {
+                            _loginCubit?.changePassword(text);
+                          },
+                          obsecureText: true,
+                        );
+                      },
                     ),
                   ),
                   Container(
@@ -85,32 +104,48 @@ class LoginPage extends StatelessWidget {
                       top: 25,
                       bottom: 15,
                     ),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                      ),
-                      child: Text(
-                        "Login",
-                        style: TextStyle(color: Colors.black),
-                      ),
+                    child: StreamBuilder(
+                      stream: _loginCubit?.validateForm,
+                      builder: (context, snapshot) {
+                        return ElevatedButton(
+                          onPressed: () {
+                            if (snapshot.hasData) {
+                              _loginCubit?.login();
+                            } else {
+                              Fluttertoast.showToast(
+                                msg: "No validation",
+                                toastLength: Toast.LENGTH_LONG,
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: snapshot.hasData
+                                ? Colors.green
+                                : Colors.grey,
+                          ),
+                          child: Text(
+                            "Login",
+                            style: TextStyle(color: Colors.black),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center, //Horizantal
                     children: [
                       Container(
-                        width: 65,
+                        width: 55,
                         height: 1,
                         color: Colors.white,
                         margin: EdgeInsets.only(right: 5),
                       ),
                       Text(
-                        'Don\'t have an account? Sign up',
+                        'Don\'t have an account?',
                         style: TextStyle(color: Colors.white, fontSize: 17),
                       ),
                       Container(
-                        width: 65,
+                        width: 55,
                         height: 1,
                         color: Colors.white,
                         margin: EdgeInsets.only(left: 5),
@@ -119,10 +154,12 @@ class LoginPage extends StatelessWidget {
                   ),
                   Container(
                     width: MediaQuery.of(context).size.width,
-                    height: 60,
+                    height: 55,
                     margin: EdgeInsets.only(left: 25, right: 25, top: 15),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pushNamed(context, 'register');
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.black,
                       ),
